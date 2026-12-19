@@ -5,11 +5,18 @@ on:
     types: [opened, synchronize]
 
 jobs:
+  runner-pool:
+    permissions: {}
+    uses: ./.github/workflows/runner-pool.yml
+    with:
+      isolated: ${{ vars.ISOLATED_RUNNERS == 'true' }}
+
   bonk:
     if: >-
       github.event.pull_request.head.repo.id == github.event.pull_request.base.repo.id &&
       github.event.sender.type != 'Bot'
-    runs-on: ubuntu-latest
+    needs: runner-pool
+    runs-on: ${{ fromJSON(needs.runner-pool.outputs.labels) }}
     timeout-minutes: 60
     concurrency:
       group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}

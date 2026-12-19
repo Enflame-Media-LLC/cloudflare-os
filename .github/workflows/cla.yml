@@ -13,8 +13,15 @@ permissions:
   statuses: write
 
 jobs:
+  runner-pool:
+    permissions: {}
+    uses: ./.github/workflows/runner-pool.yml
+    with:
+      isolated: ${{ vars.ISOLATED_RUNNERS == 'true' }}
+
   CLAssistant:
-    runs-on: ubuntu-latest
+    needs: runner-pool
+    runs-on: ${{ fromJSON(needs.runner-pool.outputs.labels) }}
     steps:
       - name: "CLA Assistant"
         if: (github.event.issue.pull_request && (github.event.comment.body == 'recheck' || github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA')) || github.event_name == 'pull_request_target'
